@@ -1,0 +1,9 @@
+﻿.venv/
+.env
+*.tfstate
+*.tfstate.*
+.terraform/
+__pycache__/
+*.pyc
+.coverage
+coverage.xml
