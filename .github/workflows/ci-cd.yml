@@ -32,3 +32,25 @@ jobs:
           python-version: "3.12"
       - run: pip install -r app/requirements.txt pytest pytest-cov
       - run: pytest --cov=app
+
+       
+  image-scan:
+    name: Trivy Image Vulnerability Scan
+    runs-on: ubuntu-latest
+    needs: [secrets-and-lint, test]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t scanner-dashboard:${{ github.sha }} .
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: scanner-dashboard:${{ github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
