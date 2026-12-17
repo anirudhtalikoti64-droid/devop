@@ -1,6 +1,8 @@
 FROM aquasec/trivy:0.77.0 AS trivy
 
 FROM python:3.12-slim
+# hadolint ignore=DL3005
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
 WORKDIR /srv
 COPY app/requirements.txt .
