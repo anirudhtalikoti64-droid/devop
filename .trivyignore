@@ -1,0 +1,9 @@
+# Bundled Trivy 0.77.0 binary is built with Go 1.27.4; fixes exist only in Go 1.27.5,
+# which no Trivy release includes yet. The scanner runs on validated image names only.
+# Revisit when a newer Trivy release ships.
+CVE-2026-97044
+CVE-2026-97047
+CVE-2026-97048
+CVE-2026-97049
+CVE-2026-97050
+CVE-2026-97053
