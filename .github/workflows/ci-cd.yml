@@ -58,7 +58,7 @@ jobs:
   publish:
     name: Push image to GHCR
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, trivy]
+    needs: [test, image-scan]
     runs-on: ubuntu-latest
     permissions:
       contents: read
