@@ -4,7 +4,7 @@ FROM python:3.12-slim
 COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
 WORKDIR /srv
 COPY app/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt gunicorn
+RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 RUN useradd -r -u 10001 appuser && mkdir /home/appuser && chown appuser /home/appuser
 USER appuser
