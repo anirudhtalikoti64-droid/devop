@@ -1,0 +1,25 @@
+groups:
+  - name: scanner-dashboard-alerts
+    rules:
+      - alert: AppDown
+        expr: up{job="scanner-dashboard"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Scanner dashboard is down"
+          description: "Prometheus cannot scrape the scanner dashboard."
+
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(flask_http_request_total{status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(flask_http_request_total[5m])), 0.001)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP 5xx error rate"
+          description: "More than 5% of dashboard requests are returning server errors."

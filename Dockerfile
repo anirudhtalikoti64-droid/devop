@@ -1,16 +1,32 @@
-FROM aquasec/trivy:0.77.0 AS trivy
+﻿FROM aquasec/trivy:0.77.0 AS trivy
 
 FROM python:3.12-slim
-# hadolint ignore=DL3005
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
-WORKDIR /srv
-COPY app/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY app ./app
-RUN useradd -r -u 10001 appuser && mkdir /home/appuser && chown appuser /home/appuser
-USER appuser
-ENV HOME=/home/appuser
+
+COPY app/requirements.txt ./requirements.txt
+
+RUN pip install --no-cache-dir -r requirements.txt gunicorn
+
+COPY app/ ./
+
+RUN useradd --system --uid 10001 --no-create-home scanner \
+    && chown -R scanner:scanner /app
+
+USER 10001
+
 EXPOSE 5000
-HEALTHCHECK CMD python -c "import urllib.request;urllib.request.urlopen('http://localhost:5000/health')"
-CMD ["gunicorn", "-b", "0.0.0.0:5000", "app.main:app"]
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')" || exit 1
+
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "main:app"]
